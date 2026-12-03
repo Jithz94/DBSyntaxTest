@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install SQLFluff
-        run: python -m pip install 'sqlfluff==4.0.1'
+        run: python -m pip install 'sqlfluff==4.5.0'
       - name: Parse all SQL files
         shell: bash
         run: |
