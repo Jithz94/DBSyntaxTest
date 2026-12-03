@@ -1,0 +1,50 @@
+name: SQL Server Syntax Review
+
+on:
+  push:
+    paths:
+      - '**/*.sql'
+      - '.github/workflows/sql-review.yml'
+      - '.sqlfluff'
+  pull_request:
+    paths:
+      - '**/*.sql'
+      - '.github/workflows/sql-review.yml'
+      - '.sqlfluff'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql-syntax:
+    name: T-SQL syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install SQLFluff
+        run: python -m pip install 'sqlfluff==4.0.1'
+      - name: Parse all SQL files
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          files = sorted(str(p) for p in Path('.').rglob('*') if p.is_file() and p.suffix.lower() == '.sql' and '.git' not in p.parts)
+          if not files:
+              print('No SQL files found.')
+              sys.exit(0)
+          failed = False
+          for file in files:
+              print(f'\nChecking {file}', flush=True)
+              result = subprocess.run(['sqlfluff', 'parse', '--dialect', 'tsql', file], check=False)
+              if result.returncode != 0:
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
