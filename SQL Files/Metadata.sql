@@ -1,0 +1,3 @@
+Insert into Table1 Values ("1","2","3");
+GO
+
